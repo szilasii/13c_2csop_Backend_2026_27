@@ -148,10 +148,27 @@ export class ProductManager {
     return this._products;
   }
 
-  public addProduct(productData: Partial<IProduct>): Product {
+  public addProduct(productData: Partial<IProduct>): Product | boolean {
     const maxId = this._products.reduce((max, product) => Math.max(max, product.id), 0);
     productData.id = maxId + 1; // Új ID generálása 
     this._products.push(productData as Product);
-    return productData as Product;
+    return this.getProductById(productData.id) || false;
+  }
+
+  public getProductById(id: number): Product | undefined {
+    return this._products.find(product => product.id === id);
+  }
+
+  public updateProduct(id: number, updatedData: Partial<IProduct>): Product | boolean {
+    const product: Product | undefined = this.getProductById(id);
+    if (!product) return false
+
+    Object.keys(updatedData).forEach(key => {
+      const typedKey = key as keyof IProduct;
+      if (typedKey !== 'id' && updatedData[typedKey] !== undefined) {
+        (product as any)[typedKey] = updatedData[typedKey];
+      }
+    })
+    return product;
   }
 }
