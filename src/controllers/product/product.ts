@@ -1,3 +1,5 @@
+
+
 export interface IProduct {
   id: number;
   name: string;
@@ -137,10 +139,12 @@ export class Product implements IProduct {
 
 export class ProductManager {
   private _products: Product[] = [];
-
-  constructor(initialProducts: Partial<IProduct>[] = []) {
+  private _onchange: (updatedData: ProductManager) => void | undefined;
+  constructor(initialProducts: Partial<IProduct>[] = [], onchange: (updatedData: ProductManager) => void) { 
     this._products = initialProducts.map(p => new Product(p));
-  } 
+    this._onchange = onchange;
+  }
+
   get allProductsData(): IProduct[] {
     return this._products.map(product => product.toJSON())  ;
   }
@@ -161,7 +165,8 @@ export class ProductManager {
 
   public updateProduct(id: number, updatedData: Partial<IProduct>): Product | boolean {
     const product: Product | undefined = this.getProductById(id);
-    if (!product) return false
+    console.log(product)
+    if (!product || !updatedData) return false
 
     Object.keys(updatedData).forEach(key => {
       const typedKey = key as keyof IProduct;
@@ -171,4 +176,14 @@ export class ProductManager {
     })
     return product;
   }
+  public deleteProduct(id: number): boolean {
+    const index = this._products.findIndex(product => product.id === id);
+    if (index === -1) return false;
+    this._products.splice(index, 1);
+    this._onchange(this);
+    return true;
+  }
+
 }
+
+
